@@ -101,12 +101,14 @@ export async function readManualGroup(entry: HistoryEntry, signal: AbortSignal) 
     .eq("employee_id", entry.employee_id).eq("source", "manual").eq("is_cancelled", entry.is_cancelled);
   query = entry.manual_group_id ? query.eq("manual_group_id", entry.manual_group_id) : query.eq("id", entry.id);
   const rows = read(await query.order("start_date").order("id").limit(14).retry(false).abortSignal(signal));
+  const [first, ...rest] = rows ?? [];
   // A maximal 366-day range can touch at most 13 calendar months.
-  if (!rows?.some((row) => row.id === entry.id) || rows.length > 13) throw new DataRequestError("unexpected", "P0002");
-  return rows;
+  if (!first || !rows?.some((row) => row.id === entry.id) || rows.length > 13) throw new DataRequestError("unexpected", "P0002");
+  return [first, ...rest] as const;
 }
 
-export type ManualSegment = Awaited<ReturnType<typeof readManualGroup>>[number];
+export type ManualGroup = Awaited<ReturnType<typeof readManualGroup>>;
+export type ManualSegment = ManualGroup[number];
 
 export async function readUsage(employeeId: string, year: number, signal: AbortSignal) {
   // Twelve monthly buckets and one undated annual bucket for each of the eight types.

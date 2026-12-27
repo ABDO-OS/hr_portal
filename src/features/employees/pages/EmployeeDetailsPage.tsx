@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router";
 import {
   LeaveBalance, MetricList, monthStart, OvertimeTotalsView, PeriodFilter, reportingPeriod, sectionHeading, summarySurface,
@@ -11,11 +11,15 @@ import { useEmployeeAccount } from "@/features/employees/hooks/useEmployeeAccoun
 import { useEmployeeDetails } from "@/features/employees/hooks/useHREmployeeQueries";
 import type { AccountIntent, EmployeeMaster } from "@/features/employees/types";
 import { employeeUuid } from "@/features/employees/validation";
+import type { EntitlementTarget } from "@/features/leave/components/LeaveEntitlementForm";
 import { FeedbackState } from "@/shared/components/display/FeedbackState";
+import { LoadingSkeleton } from "@/shared/components/display/LoadingSkeleton";
 import { PageHeader } from "@/shared/components/display/PageHeader";
 import { QueryContent } from "@/shared/components/display/QueryContent";
 import { formatAmount } from "@/shared/lib/formatters";
 import { Button } from "@/shared/ui/Button";
+
+const LeaveEntitlementForm = lazy(() => import("@/features/leave/components/LeaveEntitlementForm"));
 
 export default function EmployeeDetailsPage() {
   const { id = "" } = useParams();
@@ -45,6 +49,8 @@ function EmployeeDetails({ id }: { id: string }) {
   const { operation, submit, retryRefresh } = useEmployeeAccount(id, year, date);
   const [editing, setEditing] = useState<EmployeeMaster>();
   const [saved, setSaved] = useState(false);
+  const [leaveAction, setLeaveAction] = useState<EntitlementTarget>();
+  const [leaveSaved, setLeaveSaved] = useState(false);
   const [confirmation, setConfirmation] = useState<{ intent: AccountIntent; employeeName: string; trigger: HTMLElement }>();
   const accountHeading = useRef<HTMLHeadingElement>(null);
   const outcome = operation && operation.phase !== "submitting" ? operation.outcome : undefined;
@@ -64,6 +70,8 @@ function EmployeeDetails({ id }: { id: string }) {
       <QueryContent result={result}>{(row) => {
         if (!row) return <FeedbackState kind="empty" title="لم يتم العثور على الموظف." />;
 
+        const leaveEmployee = { id, employee_code: row.employee_code, full_name: row.full_name, is_active: row.is_active };
+        const leaveScope = new URLSearchParams({ employee: id, year: String(year) });
         const intents: AccountIntent[] = [];
         if (row.is_active) {
           if (row.has_employee_profile) intents.push("reset_password");
@@ -114,6 +122,26 @@ function EmployeeDetails({ id }: { id: string }) {
                 <h2 id="employee-leave-heading" className={`${sectionHeading} mb-4`}>رصيد الإجازات</h2>
                 {row.has_leave_entitlement ? <LeaveBalance data={row} /> :
                   <FeedbackState kind="empty" title="لم يتم تحديد استحقاق الإجازات لهذه السنة." />}
+                {leaveSaved && <div className="mt-4"><FeedbackState kind="success" title="تم حفظ استحقاق الإجازات." /></div>}
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {!row.has_leave_entitlement && row.is_active &&
+                    <Button variant="secondary" onClick={() => {
+                      setLeaveSaved(false);
+                      setLeaveAction({ employees: [leaveEmployee] });
+                    }}>تعيين سياسة إجازات</Button>}
+                  {row.has_leave_entitlement && row.leave_policy_id && row.carried_forward_days !== null && row.settled_days !== null &&
+                    <Button variant="secondary" onClick={() => {
+                      if (!row.leave_policy_id || row.carried_forward_days === null || row.settled_days === null) return;
+                      setLeaveSaved(false);
+                      setLeaveAction({ employees: [leaveEmployee], snapshot: {
+                        policy_id: row.leave_policy_id,
+                        carried_forward_days: row.carried_forward_days,
+                        settled_days: row.settled_days,
+                      } });
+                    }}>تعديل الرصيد المرحّل والتسويات</Button>}
+                  {row.is_active && <Link className="ui-button" data-variant="secondary" to={`/hr/leave?${leaveScope}&section=new`}>تسجيل إجازة</Link>}
+                  <Link className="ui-button" data-variant="secondary" to={`/hr/leave?${leaveScope}&section=history`}>عرض سجل الإجازات</Link>
+                </div>
               </section>
               <section className={summarySurface} aria-labelledby="employee-overtime-heading">
                 <h2 id="employee-overtime-heading" className={`${sectionHeading} mb-4`}>العمل الإضافي</h2>
@@ -139,6 +167,12 @@ function EmployeeDetails({ id }: { id: string }) {
         setSaved(true);
         setEditing(undefined);
       }} />}
+      {leaveAction && <Suspense fallback={<LoadingSkeleton />}>
+        <LeaveEntitlementForm key={year} target={leaveAction} year={year} onClose={() => setLeaveAction(undefined)} onSaved={() => {
+          setLeaveAction(undefined);
+          setLeaveSaved(true);
+        }} />
+      </Suspense>}
       {confirmation && <AccountActionDialog {...confirmation} onConfirm={(password) => submit(confirmation.intent, password)}
         onClose={() => setConfirmation(undefined)}
         restoreFocus={() => {

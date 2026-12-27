@@ -25,6 +25,8 @@ const employeePages = {
 
 const EmployeeDirectoryPage = lazy(() => import("@/features/employees/pages/EmployeeDirectoryPage"));
 const EmployeeDetailsPage = lazy(() => import("@/features/employees/pages/EmployeeDetailsPage"));
+const HRLeavePage = lazy(() => import("@/features/leave/pages/HRLeavePage"));
+const HRPoliciesPage = lazy(() => import("@/features/leave/pages/HRPoliciesPage"));
 
 function EmployeePage({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -67,7 +69,17 @@ export function App() {
             </Route>
             <Route element={<RequireRole role="hr" />}>
               <Route path="hr" element={<HRLayout />}>
-                {sectionRoutes(hrSections.filter(({ path }) => path !== "employees"))}
+                {sectionRoutes(hrSections.filter(({ path }) => !["employees", "leave", "policies"].includes(path)))}
+                <Route path="leave" element={
+                  <Suspense fallback={<><PageHeader title="إدارة الإجازات" /><LoadingSkeleton /></>}>
+                    <HRLeavePage />
+                  </Suspense>
+                } />
+                <Route path="policies" element={
+                  <Suspense fallback={<><PageHeader title="السياسات" /><LoadingSkeleton /></>}>
+                    <HRPoliciesPage />
+                  </Suspense>
+                } />
                 <Route path="employees" element={
                   <Suspense fallback={<><PageHeader title="الموظفون" /><LoadingSkeleton /></>}>
                     <EmployeeDirectoryPage />

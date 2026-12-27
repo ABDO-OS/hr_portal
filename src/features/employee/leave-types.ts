@@ -8,7 +8,7 @@ export const leaveLabels = {
   sick: "إجازة مرضية",
   work_injury: "إصابة عمل",
   authorized_absence: "غياب بإذن",
-  unauthorized_absence: "غياب دون إذن",
+  unauthorized_absence: "غياب بدون إذن",
   marriage: "إجازة زواج",
   bereavement: "إجازة وفاة",
 } as const;

@@ -46,6 +46,6 @@ export function useEmployeeChoice(id: string) {
   const actor = useHRActor();
   return useQuery({
     queryKey: [...hrEmployeeKeys.directory(actor), "choice", id],
-    queryFn: actor ? ({ signal }) => readEmployeeChoice(id, signal) : skipToken,
+    queryFn: actor && id ? ({ signal }) => readEmployeeChoice(id, signal) : skipToken,
   });
 }

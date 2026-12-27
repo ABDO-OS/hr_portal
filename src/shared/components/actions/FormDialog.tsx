@@ -19,7 +19,15 @@ export function FormDialog({ title, description, dirty, busy, onClose, children 
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) requestClose(); }}>
-      <DialogContent className="grid gap-4" closeDisabled={busy} onCloseAutoFocus={(event) => {
+      <DialogContent className="grid gap-4" closeDisabled={busy} onOpenAutoFocus={(event) => {
+        const content = event.currentTarget;
+        if (!(content instanceof HTMLElement)) return;
+        const field = content.querySelector<HTMLElement>("input:not(:disabled), textarea:not(:disabled), [role=combobox]:not(:disabled)");
+        if (field) {
+          event.preventDefault();
+          field.focus();
+        }
+      }} onCloseAutoFocus={(event) => {
         event.preventDefault();
         const target = opener.current instanceof HTMLElement && opener.current.isConnected
           ? opener.current : document.querySelector<HTMLElement>("main h1");
