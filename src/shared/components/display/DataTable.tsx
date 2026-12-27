@@ -62,10 +62,13 @@ export function DataTable<Row>({
               return (
                 <th key={column.id} scope="col" role="columnheader" aria-sort={sort}>
                   {column.sortable && onSort ? (
-                    <Button variant="ghost" className="-ms-3" onClick={() => onSort(column.id)}>
-                      {column.label}
-                      <SortIcon aria-hidden="true" />
-                    </Button>
+                    <>
+                      {mobileCards && <span className="md:hidden">{column.label}</span>}
+                      <Button variant="ghost" className={mobileCards ? "-ms-3 hidden md:inline-flex" : "-ms-3"} onClick={() => onSort(column.id)}>
+                        {column.label}
+                        <SortIcon aria-hidden="true" />
+                      </Button>
+                    </>
                   ) : column.label}
                 </th>
               );
@@ -82,7 +85,12 @@ export function DataTable<Row>({
                   {column.cell(row)}
                 </td>
               ))}
-              {rowActions && <td>{rowActions(row)}</td>}
+              {rowActions && (
+                <td role="cell">
+                  {mobileCards && <span className="table-mobile-label" aria-hidden="true">الإجراءات</span>}
+                  {rowActions(row)}
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

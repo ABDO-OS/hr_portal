@@ -1,6 +1,6 @@
 import { SignOutButton } from "@/features/auth/components/SignOutButton";
 import { MetricList, summarySurface } from "@/features/employee/components/EmployeeSummary";
-import { QueryContent } from "@/features/employee/components/QueryContent";
+import { QueryContent } from "@/shared/components/display/QueryContent";
 import { useEmployeeProfile } from "@/features/employee/hooks/useEmployeeData";
 import { FeedbackState } from "@/shared/components/display/FeedbackState";
 import { messages } from "@/shared/config/messages";

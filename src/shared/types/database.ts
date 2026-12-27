@@ -1,4 +1,4 @@
-// Read-only projection of the generated public schema for the portal.
+// Projection of the public schema and the employee master fields writable by HR.
 // RPC nullability follows the function's LEFT JOIN and CASE expressions.
 type ReadTable<Row, Relationships extends unknown[] = []> = {
   Row: Row;
@@ -27,6 +27,9 @@ type EmployeeRow = {
   job_title: string | null;
   overtime_policy_id: string | null;
 };
+
+export type EmployeeEditableFields = Pick<EmployeeRow, "full_name" | "job_title">;
+export type EmployeeInsert = EmployeeEditableFields & Pick<EmployeeRow, "employee_code">;
 
 type OvertimePolicyRow = {
   hourly_rate: number;
@@ -153,14 +156,20 @@ type EmployeeDashboardRow = {
 export type Database = {
   public: {
     Tables: {
-      profiles: ReadTable<ProfileRow>;
-      employees: ReadTable<EmployeeRow, [{
+      profiles: ReadTable<ProfileRow, [{
+        foreignKeyName: "profiles_employee_id_fkey";
+        columns: ["employee_id"];
+        isOneToOne: true;
+        referencedRelation: "employees";
+        referencedColumns: ["id"];
+      }]>;
+      employees: Omit<ReadTable<EmployeeRow, [{
         foreignKeyName: "employees_overtime_policy_id_fkey";
         columns: ["overtime_policy_id"];
         isOneToOne: false;
         referencedRelation: "overtime_policies";
         referencedColumns: ["id"];
-      }]>;
+      }]>, "Insert" | "Update"> & { Insert: EmployeeInsert; Update: EmployeeEditableFields };
       overtime_policies: ReadTable<OvertimePolicyRow>;
       leave_entries: ReadTable<LeaveEntryRow>;
     };

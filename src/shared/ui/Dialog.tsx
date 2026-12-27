@@ -11,9 +11,10 @@ export const DialogClose = DialogPrimitive.Close;
 
 type DialogContentProps = ComponentProps<typeof DialogPrimitive.Content> & {
   placement?: "center" | "start";
+  closeDisabled?: boolean;
 };
 
-export function DialogContent({ children, placement = "center", className, ...props }: DialogContentProps) {
+export function DialogContent({ children, placement = "center", closeDisabled = false, className, ...props }: DialogContentProps) {
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Overlay className="dialog-overlay" />
@@ -23,7 +24,7 @@ export function DialogContent({ children, placement = "center", className, ...pr
         {...props}
       >
         <DialogClose asChild>
-          <Button variant="ghost" size="icon" className="dialog-close" aria-label={messages.close}>
+          <Button variant="ghost" size="icon" className="dialog-close" aria-label={messages.close} disabled={closeDisabled}>
             <X aria-hidden="true" />
           </Button>
         </DialogClose>

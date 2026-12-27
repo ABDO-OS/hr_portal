@@ -1,3 +1,4 @@
+import { DataRequestError } from "@/shared/lib/data-request-error";
 import type { PostgrestError } from "@supabase/supabase-js";
 import type { ActiveProfile } from "@/features/auth/types";
 import type { LeaveFilters } from "@/features/employee/leave-types";
@@ -7,33 +8,24 @@ import { supabase } from "@/shared/lib/supabase";
 export type EmployeeActor = Extract<ActiveProfile, { role: "employee" }>;
 export const historyPageSize = 20;
 
-export class EmployeeReadError extends Error {
-  constructor(
-    readonly kind: "denied" | "temporary" | "unexpected",
-    readonly code?: string,
-  ) {
-    super(kind);
-  }
-}
-
 function client() {
-  if (!supabase) throw new EmployeeReadError("unexpected");
+  if (!supabase) throw new DataRequestError("unexpected");
   return supabase;
 }
 
 function read<T>({ data, error, status }: { data: T; error: PostgrestError | null; status: number }) {
   if (status === 401 || status === 403 || error?.code === "42501") {
-    throw new EmployeeReadError("denied", error?.code);
+    throw new DataRequestError("denied", error?.code);
   }
   if (error) {
     const temporary = status === 0 || status === 408 || status === 429 || status >= 500;
-    throw new EmployeeReadError(temporary ? "temporary" : "unexpected", error.code);
+    throw new DataRequestError(temporary ? "temporary" : "unexpected", error.code);
   }
   return data;
 }
 
 function pageResult<Row>(rows: Row[] | null) {
-  if (!rows) throw new EmployeeReadError("unexpected");
+  if (!rows) throw new DataRequestError("unexpected");
   return { rows: rows.slice(0, historyPageSize), hasNext: rows.length > historyPageSize };
 }
 
@@ -44,7 +36,7 @@ export async function readDashboard(actor: EmployeeActor, year: number, month: n
     p_employee_id: actor.employeeId,
   }).abortSignal(signal).retry(false).maybeSingle());
 
-  if (row && row.employee_id !== actor.employeeId) throw new EmployeeReadError("denied");
+  if (row && row.employee_id !== actor.employeeId) throw new DataRequestError("denied");
   return row;
 }
 
@@ -117,7 +109,7 @@ export async function readOvertimeHistory(
     .range(first, first + historyPageSize).abortSignal(signal).retry(false));
 
   return pageResult(rows?.map((row) => {
-    if (!row.id) throw new EmployeeReadError("unexpected");
+    if (!row.id) throw new DataRequestError("unexpected");
     return { ...row, id: row.id };
   }) ?? null);
 }

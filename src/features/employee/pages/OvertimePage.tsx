@@ -1,8 +1,8 @@
 import type { readOvertimeHistory } from "@/features/employee/api/employee-api";
 import { OvertimeTotalsView, sectionHeading, summarySurface } from "@/features/employee/components/EmployeeSummary";
-import { HistoryPagination } from "@/features/employee/components/HistoryPagination";
+import { Pagination } from "@/shared/components/display/Pagination";
 import { PeriodFilter } from "@/features/employee/components/PeriodFilter";
-import { QueryContent } from "@/features/employee/components/QueryContent";
+import { QueryContent } from "@/shared/components/display/QueryContent";
 import { useEmployeeProfile, useMonthlyOvertime, useOvertimeHistory, useYearlyOvertime } from "@/features/employee/hooks/useEmployeeData";
 import { useEmployeeFilters } from "@/features/employee/hooks/useEmployeeFilters";
 import { monthStart } from "@/features/employee/period";
@@ -56,7 +56,7 @@ export default function OvertimePage() {
         <QueryContent result={history}>{({ rows, hasNext }) => (
           <>
             <DataTable caption="سجل العمل الإضافي اليومي" columns={columns} rows={rows} rowKey={(row) => row.id} mobileCards />
-            <HistoryPagination page={page} hasNext={hasNext} onPage={(next) => setFilters({ page: next })} />
+            <Pagination page={page} hasNext={hasNext} onPage={(next) => setFilters({ page: next })} />
           </>
         )}</QueryContent>
       </section>

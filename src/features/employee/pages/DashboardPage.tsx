@@ -2,7 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router";
 import { LeaveBalance, OvertimeTotalsView, sectionHeading, summarySurface } from "@/features/employee/components/EmployeeSummary";
 import { PeriodFilter } from "@/features/employee/components/PeriodFilter";
-import { QueryContent } from "@/features/employee/components/QueryContent";
+import { QueryContent } from "@/shared/components/display/QueryContent";
 import { useDashboard } from "@/features/employee/hooks/useEmployeeData";
 import { useEmployeeFilters } from "@/features/employee/hooks/useEmployeeFilters";
 import { monthStart } from "@/features/employee/period";

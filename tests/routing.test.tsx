@@ -66,10 +66,11 @@ describe("phase-one routes", () => {
     expect(screen.queryByRole("link", { name: "الموظفون" })).not.toBeInTheDocument();
   });
 
-  it("renders an HR detail placeholder without displaying its identifier", async () => {
+  it("renders the HR employee not-found state without displaying an invalid identifier", async () => {
     restoreRole("hr");
     renderAt("/hr/employees/example-id");
     expect(await screen.findByRole("heading", { name: "تفاصيل الموظف" })).toBeInTheDocument();
+    expect(await screen.findByText("لم يتم العثور على الموظف.", {}, { timeout: 4000 })).toBeInTheDocument();
     const parentLink = screen.getByRole("link", { name: "الموظفون" });
     expect(parentLink).toHaveAttribute("data-active", "true");
     expect(parentLink).not.toHaveAttribute("aria-current");

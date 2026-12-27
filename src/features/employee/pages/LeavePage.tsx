@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { readLeaveHistory, readLeaveUsage } from "@/features/employee/api/employee-api";
 import { LeaveBalance, MetricList, sectionHeading, summarySurface } from "@/features/employee/components/EmployeeSummary";
-import { HistoryPagination } from "@/features/employee/components/HistoryPagination";
+import { Pagination } from "@/shared/components/display/Pagination";
 import { months, PeriodFilter } from "@/features/employee/components/PeriodFilter";
-import { QueryContent } from "@/features/employee/components/QueryContent";
+import { QueryContent } from "@/shared/components/display/QueryContent";
 import { useLeaveBalance, useLeaveHistory, useLeaveUsage } from "@/features/employee/hooks/useEmployeeData";
 import { useEmployeeFilters } from "@/features/employee/hooks/useEmployeeFilters";
 import { leaveLabel, leaveLabels, nonDeductibleFields, type LeaveFilters } from "@/features/employee/leave-types";
@@ -127,7 +127,7 @@ export default function LeavePage() {
         <QueryContent result={history}>{({ rows, hasNext }) => (
           <>
             <DataTable caption="سجل الإجازات" columns={columns} rows={rows} rowKey={(row) => row.id} mobileCards />
-            <HistoryPagination page={page} hasNext={hasNext} onPage={(next) => setFilters({ page: next })} />
+            <Pagination page={page} hasNext={hasNext} onPage={(next) => setFilters({ page: next })} />
           </>
         )}</QueryContent>
       </section>

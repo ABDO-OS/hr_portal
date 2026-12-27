@@ -1,7 +1,8 @@
+import { DataRequestError } from "@/shared/lib/data-request-error";
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import {
-  EmployeeReadError, readDashboard, readEmployee, readLeaveBalance, readLeaveHistory, readLeaveUsage,
+  readDashboard, readEmployee, readLeaveBalance, readLeaveHistory, readLeaveUsage,
   readMonthlyOvertime, readOvertimeHistory, readYearlyOvertime, type EmployeeActor,
 } from "@/features/employee/api/employee-api";
 import type { LeaveFilters } from "@/features/employee/leave-types";
@@ -18,7 +19,7 @@ function useEmployeeQuery<T>(
     queryKey: ["employee", actor?.userId, actor?.employeeId, ...key],
     queryFn: actor && enabled ? ({ signal }) => request(actor, signal) : skipToken,
     staleTime: 60_000,
-    retry: (failureCount, error) => failureCount < 1 && error instanceof EmployeeReadError && error.kind === "temporary",
+    retry: (failureCount, error) => failureCount < 1 && error instanceof DataRequestError && error.kind === "temporary",
   });
 }
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { EmployeeReadError } from "@/features/employee/api/employee-api";
+import { DataRequestError } from "@/shared/lib/data-request-error";
 import { FeedbackState } from "@/shared/components/display/FeedbackState";
 import { LoadingSkeleton } from "@/shared/components/display/LoadingSkeleton";
 import { messages } from "@/shared/config/messages";
@@ -11,7 +11,7 @@ export function QueryContent<T>({ result, children }: {
   children: (data: T) => ReactNode;
 }) {
   if (result.isError) {
-    if (result.error instanceof EmployeeReadError && result.error.kind === "denied") {
+    if (result.error instanceof DataRequestError && result.error.kind === "denied") {
       return <FeedbackState kind="forbidden" />;
     }
 
