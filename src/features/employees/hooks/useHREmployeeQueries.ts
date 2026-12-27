@@ -1,6 +1,6 @@
 import { queryOptions, skipToken, useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/features/auth/hooks/useAuth";
-import { readDirectory, readEmployeeDetails } from "@/features/employees/api/employees-api";
+import { readDirectory, readEmployeeChoice, readEmployeeChoices, readEmployeeDetails } from "@/features/employees/api/employees-api";
 import type { DirectoryFilters } from "@/features/employees/types";
 
 export const hrEmployeeKeys = {
@@ -32,4 +32,20 @@ export function employeeDetailsQuery(actor: string | undefined, id: string, year
 
 export function useEmployeeDetails(id: string, year: number, month: string) {
   return useQuery(employeeDetailsQuery(useHRActor(), id, year, month));
+}
+
+export function useEmployeeChoices(search: string, page: number) {
+  const actor = useHRActor();
+  return useQuery({
+    queryKey: [...hrEmployeeKeys.directory(actor), "choices", search, page],
+    queryFn: actor ? ({ signal }) => readEmployeeChoices(search, page, signal) : skipToken,
+  });
+}
+
+export function useEmployeeChoice(id: string) {
+  const actor = useHRActor();
+  return useQuery({
+    queryKey: [...hrEmployeeKeys.directory(actor), "choice", id],
+    queryFn: actor ? ({ signal }) => readEmployeeChoice(id, signal) : skipToken,
+  });
 }

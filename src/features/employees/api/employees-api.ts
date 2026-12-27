@@ -3,6 +3,7 @@ import { DataRequestError } from "@/shared/lib/data-request-error";
 import { supabase } from "@/shared/lib/supabase";
 import type { EmployeeEditableFields, EmployeeInsert } from "@/shared/types/database";
 import type { DirectoryFilters } from "@/features/employees/types";
+import { employeeSearchFilter } from "@/features/employees/employee-search";
 
 export const directoryPageSize = 20;
 
@@ -24,21 +25,12 @@ function read<T>({ data, error, status }: { data: T; error: PostgrestError | nul
 const masterFields = "id,employee_code,full_name,job_title";
 const directoryFields = "id,employee_code,full_name,job_title,is_active,account:profiles(is_active)";
 
-// Use a literal case-insensitive regex and quote it for PostgREST's filter grammar.
-function searchOperand(search: string) {
-  const regex = search.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
-  return '"' + regex.replace(/\\/gu, "\\\\").replace(/"/gu, '\\"') + '"';
-}
-
 export async function readDirectory(filters: DirectoryFilters, signal: AbortSignal) {
   let query = client().from("employees").select(directoryFields);
   if (filters.status !== "all") query = query.eq("is_active", filters.status === "active");
   if (filters.account === "linked") query = query.not("account", "is", null);
   if (filters.account === "unlinked") query = query.is("account", null);
-  if (filters.search) {
-    const operand = searchOperand(filters.search);
-    query = query.or(`full_name.imatch.${operand},employee_code.imatch.${operand}`);
-  }
+  if (filters.search) query = query.or(employeeSearchFilter(filters.search));
 
   const first = (filters.page - 1) * directoryPageSize;
   const rows = read(await query.order(filters.sort, { ascending: filters.ascending }).order("id")
@@ -48,6 +40,22 @@ export async function readDirectory(filters: DirectoryFilters, signal: AbortSign
 }
 
 export type DirectoryEmployee = Awaited<ReturnType<typeof readDirectory>>["rows"][number];
+
+const choiceFields = "id,employee_code,full_name,is_active";
+
+export async function readEmployeeChoices(search: string, page: number, signal: AbortSignal) {
+  let query = client().from("employees").select(choiceFields).eq("is_active", true);
+  if (search) query = query.or(employeeSearchFilter(search));
+  const first = (page - 1) * directoryPageSize;
+  const rows = read(await query.order("full_name").order("id").range(first, first + directoryPageSize)
+    .abortSignal(signal).retry(false));
+  if (!rows) throw new DataRequestError("unexpected");
+  return { rows: rows.slice(0, directoryPageSize), hasNext: rows.length > directoryPageSize };
+}
+
+export async function readEmployeeChoice(id: string, signal: AbortSignal) {
+  return read(await client().from("employees").select(choiceFields).eq("id", id).abortSignal(signal).retry(false).maybeSingle());
+}
 
 export async function readEmployeeDetails(id: string, year: number, reportingMonth: string, signal: AbortSignal) {
   const row = read(await client().rpc("employee_dashboard_summary", {

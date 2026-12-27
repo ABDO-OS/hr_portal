@@ -45,9 +45,32 @@ type LeaveEntryRow = {
   leave_days: number;
   leave_type: string;
   leave_year: number;
+  manual_group_id: string | null;
+  notes: string | null;
   period_precision: string;
   reporting_period: string;
+  source: string;
   start_date: string | null;
+};
+
+type LeavePolicyRow = { id: string; name: string; annual_days: number; is_active: boolean };
+
+type LeaveYearRow = {
+  id: string;
+  employee_id: string;
+  year: number;
+  policy_id: string;
+  entitled_days: number;
+  carried_forward_days: number;
+  settled_days: number;
+};
+
+type LeavePeriodArgs = {
+  p_leave_type: string;
+  p_start_date: string;
+  p_end_date: string;
+  p_leave_days: number;
+  p_notes?: string;
 };
 
 type LeaveBalanceRow = {
@@ -59,10 +82,12 @@ type LeaveBalanceRow = {
   casual_used_days: number | null;
   deductible_used_days: number | null;
   employee_id: string | null;
+  entitlement_id: string | null;
   entitled_days: number | null;
   is_overdrawn: boolean | null;
   marriage_days: number | null;
   non_deductible_days: number | null;
+  policy_id: string | null;
   remaining_days: number | null;
   settled_days: number | null;
   sick_days: number | null;
@@ -171,10 +196,36 @@ export type Database = {
         referencedColumns: ["id"];
       }]>, "Insert" | "Update"> & { Insert: EmployeeInsert; Update: EmployeeEditableFields };
       overtime_policies: ReadTable<OvertimePolicyRow>;
-      leave_entries: ReadTable<LeaveEntryRow>;
+      leave_policies: ReadTable<LeavePolicyRow>;
+      employee_leave_years: ReadTable<LeaveYearRow, [{
+        foreignKeyName: "employee_leave_years_employee_id_fkey";
+        columns: ["employee_id"];
+        isOneToOne: false;
+        referencedRelation: "employees";
+        referencedColumns: ["id"];
+      }, {
+        foreignKeyName: "employee_leave_years_policy_id_fkey";
+        columns: ["policy_id"];
+        isOneToOne: false;
+        referencedRelation: "leave_policies";
+        referencedColumns: ["id"];
+      }]>;
+      leave_entries: ReadTable<LeaveEntryRow, [{
+        foreignKeyName: "leave_entries_employee_year_fk";
+        columns: ["employee_id", "leave_year"];
+        isOneToOne: false;
+        referencedRelation: "employee_leave_years";
+        referencedColumns: ["employee_id", "year"];
+      }]>;
     };
     Views: {
-      leave_balance_summary: ReadView<LeaveBalanceRow>;
+      leave_balance_summary: { Row: LeaveBalanceRow; Relationships: [{
+        foreignKeyName: "employee_leave_years_employee_id_fkey";
+        columns: ["employee_id"];
+        isOneToOne: false;
+        referencedRelation: "employees";
+        referencedColumns: ["id"];
+      }] };
       leave_usage_by_period: ReadView<LeaveUsageRow>;
       overtime_entry_amounts: ReadView<OvertimeEntryRow>;
       overtime_monthly_summary: ReadView<OvertimeMonthRow>;
@@ -185,6 +236,21 @@ export type Database = {
         Args: { p_year: number; p_month: string; p_employee_id?: string };
         Returns: EmployeeDashboardRow[];
       };
+      leave_policy_save: {
+        Args: { p_policy_id: string | null; p_name: string; p_annual_days: number; p_is_active: boolean };
+        Returns: LeavePolicyRow;
+      };
+      leave_assign_policy: {
+        Args: { p_employee_ids: string[]; p_year: number; p_policy_id: string };
+        Returns: LeaveYearRow[];
+      };
+      leave_update_year: {
+        Args: { p_employee_id: string; p_year: number; p_carried_forward_days: number; p_settled_days: number; p_new_policy_id?: string };
+        Returns: LeaveYearRow;
+      };
+      leave_create_records: { Args: LeavePeriodArgs & { p_employee_ids: string[] }; Returns: LeaveEntryRow[] };
+      leave_edit_record: { Args: LeavePeriodArgs & { p_entry_id: string }; Returns: LeaveEntryRow[] };
+      leave_cancel_record: { Args: { p_entry_id: string }; Returns: number };
     };
   };
 };
