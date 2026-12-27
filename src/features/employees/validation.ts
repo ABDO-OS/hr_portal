@@ -1,4 +1,10 @@
 export const employeeUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+export const employeeBatchLimit = 500;
+
+export function validEmployeeIds(ids: readonly string[]) {
+  return ids.length > 0 && ids.length <= employeeBatchLimit
+    && new Set(ids.map((id) => id.toLowerCase())).size === ids.length && ids.every((id) => employeeUuid.test(id));
+}
 
 export function validateEmployee(values: { employee_code: string; full_name: string }, creating: boolean) {
   return {

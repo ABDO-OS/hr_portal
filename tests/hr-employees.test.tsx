@@ -91,9 +91,9 @@ async function choose(user: ReturnType<typeof userEvent.setup>, label: string, o
   await user.click(await screen.findByRole("option", { name: option }));
 }
 
-async function enterPasswords(user: ReturnType<typeof userEvent.setup>, dialog: HTMLElement, value: string) {
-  await user.type(within(dialog).getByLabelText("كلمة المرور الجديدة"), value);
-  await user.type(within(dialog).getByLabelText("تأكيد كلمة المرور"), value);
+function enterPasswords(dialog: HTMLElement, value: string) {
+  fireEvent.change(within(dialog).getByLabelText("كلمة المرور الجديدة"), { target: { value } });
+  fireEvent.change(within(dialog).getByLabelText("تأكيد كلمة المرور"), { target: { value } });
 }
 
 beforeEach(() => {
@@ -129,7 +129,7 @@ describe("HR employee routes with intercepted Supabase requests", () => {
     const user = renderAt(directory + "?page=3");
     await screen.findByRole("table");
     expect(lastParams().get("offset")).toBe("40");
-    await user.type(screen.getByRole("searchbox"), "00A.(7),*");
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "00A.(7),*" } });
     await user.click(screen.getByRole("button", { name: "بحث" }));
     await waitFor(() => {
       expect(lastParams().get("offset")).toBe("0");
@@ -265,14 +265,14 @@ describe("HR employee routes with intercepted Supabase requests", () => {
     let dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByRole("button", { name: "إنشاء حساب دخول" }));
     expect(within(dialog).getByText("أدخل ١٢ حرفًا على الأقل.")).toBeInTheDocument();
-    await enterPasswords(user, dialog, password);
+    enterPasswords(dialog, password);
     await user.click(within(dialog).getByRole("button", { name: "إظهار كلمتي المرور" }));
     expect(within(dialog).getByLabelText("كلمة المرور الجديدة")).toHaveAttribute("type", "text");
     await user.click(within(dialog).getByRole("button", { name: "إلغاء" }));
     await user.click(trigger);
     dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByLabelText("كلمة المرور الجديدة")).toHaveValue("");
-    await enterPasswords(user, dialog, password);
+    enterPasswords(dialog, password);
     const save = within(dialog).getByRole("button", { name: "إنشاء حساب دخول" });
     fireEvent.submit(save.closest("form")!);
     fireEvent.submit(save.closest("form")!);
@@ -291,7 +291,7 @@ describe("HR employee routes with intercepted Supabase requests", () => {
     await user.click(await screen.findByRole("button", { name: "إعادة تعيين كلمة المرور" }));
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toHaveTextContent("ستُنهى جلساته الحالية");
-    await enterPasswords(user, dialog, password);
+    enterPasswords(dialog, password);
     expect(requests("employee-account-admin")).toHaveLength(0);
     await user.click(within(dialog).getByRole("button", { name: "تأكيد الإجراء" }));
     expect(await screen.findByText("تم تعيين كلمة المرور الجديدة وإنهاء جلسات الموظف.")).toBeInTheDocument();
@@ -344,7 +344,7 @@ describe("HR employee routes with intercepted Supabase requests", () => {
     const user = renderAt(details);
     await user.click(await screen.findByRole("button", { name: "إنشاء حساب دخول" }));
     const dialog = screen.getByRole("dialog");
-    await enterPasswords(user, dialog, password);
+    enterPasswords(dialog, password);
     network.mockResolvedValueOnce(json({ error: "account_link_failed_admin_cleanup_required" }, 502));
     await user.click(within(dialog).getByRole("button", { name: "إنشاء حساب دخول" }));
     expect(await screen.findByText(/يلزم أن يراجع مسؤول النظام/u)).toBeInTheDocument();

@@ -35,7 +35,22 @@ type OvertimePolicyRow = {
   hourly_rate: number;
   id: string;
   is_active: boolean;
+  name: string;
 };
+
+type OvertimeRecordRow = {
+  id: string;
+  employee_id: string;
+  work_date: string;
+  hours: number;
+  overtime_policy_id: string | null;
+  applied_hourly_rate: number | null;
+  source: string;
+  notes: string | null;
+  is_cancelled: boolean;
+};
+
+type OvertimeRecordArgs = { p_work_date: string; p_hours: number; p_notes?: string };
 
 type LeaveEntryRow = {
   employee_id: string;
@@ -196,6 +211,13 @@ export type Database = {
         referencedColumns: ["id"];
       }]>, "Insert" | "Update"> & { Insert: EmployeeInsert; Update: EmployeeEditableFields };
       overtime_policies: ReadTable<OvertimePolicyRow>;
+      overtime_entries: ReadTable<OvertimeRecordRow, [{
+        foreignKeyName: "overtime_entries_employee_id_fkey";
+        columns: ["employee_id"];
+        isOneToOne: false;
+        referencedRelation: "employees";
+        referencedColumns: ["id"];
+      }]>;
       leave_policies: ReadTable<LeavePolicyRow>;
       employee_leave_years: ReadTable<LeaveYearRow, [{
         foreignKeyName: "employee_leave_years_employee_id_fkey";
@@ -251,6 +273,14 @@ export type Database = {
       leave_create_records: { Args: LeavePeriodArgs & { p_employee_ids: string[] }; Returns: LeaveEntryRow[] };
       leave_edit_record: { Args: LeavePeriodArgs & { p_entry_id: string }; Returns: LeaveEntryRow[] };
       leave_cancel_record: { Args: { p_entry_id: string }; Returns: number };
+      overtime_policy_save: {
+        Args: { p_policy_id: string | null; p_name: string; p_hourly_rate: number; p_is_active: boolean };
+        Returns: OvertimePolicyRow;
+      };
+      overtime_assign_policy: { Args: { p_employee_ids: string[]; p_policy_id: string | null }; Returns: EmployeeRow[] };
+      overtime_create_records: { Args: OvertimeRecordArgs & { p_employee_ids: string[] }; Returns: OvertimeRecordRow[] };
+      overtime_edit_record: { Args: OvertimeRecordArgs & { p_entry_id: string }; Returns: OvertimeRecordRow };
+      overtime_cancel_record: { Args: { p_entry_id: string }; Returns: number };
     };
   };
 };

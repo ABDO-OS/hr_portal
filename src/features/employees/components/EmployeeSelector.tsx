@@ -8,14 +8,15 @@ import { SearchField } from "@/shared/components/forms/SearchField";
 import { formatNumber } from "@/shared/lib/formatters";
 import { Button } from "@/shared/ui/Button";
 
-export function EmployeeSelector({ selected, onChange, limit }: {
+export function EmployeeSelector({ selected, onChange, limit, includeInactive = false }: {
   selected: readonly EmployeeChoice[];
   onChange: (selected: EmployeeChoice[]) => void;
   limit: number;
+  includeInactive?: boolean;
 }) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const result = useEmployeeChoices(search, page);
+  const result = useEmployeeChoices(search, page, includeInactive);
   const selectedIds = new Set(selected.map((employee) => employee.id));
 
   return (
@@ -50,14 +51,15 @@ export function EmployeeSelector({ selected, onChange, limit }: {
               {rows.map((employee) => (
                 <label key={employee.id} className="flex min-h-11 items-center gap-3 border-b border-border px-3 py-2 last:border-b-0">
                   <input type="checkbox" className="size-4 shrink-0 accent-primary" checked={selectedIds.has(employee.id)}
-                    disabled={selected.length >= limit && !selectedIds.has(employee.id)}
+                    disabled={limit > 1 && selected.length >= limit && !selectedIds.has(employee.id)}
                     onChange={(event) => onChange(event.target.checked
-                      ? [...selected, employee] : selected.filter(({ id }) => id !== employee.id))} />
-                  <span className="min-w-0 wrap-anywhere">{employee.full_name} <bdi dir="ltr">{employee.employee_code}</bdi></span>
+                      ? limit === 1 ? [employee] : [...selected, employee] : selected.filter(({ id }) => id !== employee.id))} />
+                  <span className="min-w-0 wrap-anywhere">{employee.full_name} <bdi dir="ltr">{employee.employee_code}</bdi>
+                    {!employee.is_active && " · غير نشط"}</span>
                 </label>
               ))}
             </div>
-          ) : <FeedbackState kind="empty" title="لا يوجد موظفون نشطون مطابقون." />}
+          ) : <FeedbackState kind="empty" title={includeInactive ? "لا يوجد موظفون مطابقون." : "لا يوجد موظفون نشطون مطابقون."} />}
           <Pagination page={page} hasNext={hasNext} onPage={setPage} label="صفحات اختيار الموظفين" />
         </>
       )}</QueryContent>

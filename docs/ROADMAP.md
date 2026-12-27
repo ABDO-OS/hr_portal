@@ -9,7 +9,7 @@
 | 03 | FE-08–10 | 02 | Completed |
 | 04 | FE-11–14 | 02,03 | Completed |
 | 05 | FE-15–18 | 04 | Completed |
-| 06 | FE-19–22 | 04,05 | Not Started |
+| 06 | FE-19–22 | 04,05 | Completed |
 | 07 | FE-23–25 | 05,06 | Not Started |
 | 08 | FE-26–28 | 03–07 | Not Started |
 | 09 | FE-29–32 | 01–08 | Not Started |

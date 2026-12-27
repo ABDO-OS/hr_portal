@@ -9,7 +9,7 @@ import { EmployeeFormDialog } from "@/features/employees/components/EmployeeForm
 import { AccountStatus, EmployeeStatus } from "@/features/employees/components/EmployeeStatus";
 import { useEmployeeAccount } from "@/features/employees/hooks/useEmployeeAccount";
 import { useEmployeeDetails } from "@/features/employees/hooks/useHREmployeeQueries";
-import type { AccountIntent, EmployeeMaster } from "@/features/employees/types";
+import type { AccountIntent, EmployeeChoice, EmployeeMaster } from "@/features/employees/types";
 import { employeeUuid } from "@/features/employees/validation";
 import type { EntitlementTarget } from "@/features/leave/components/LeaveEntitlementForm";
 import { FeedbackState } from "@/shared/components/display/FeedbackState";
@@ -20,6 +20,7 @@ import { formatAmount } from "@/shared/lib/formatters";
 import { Button } from "@/shared/ui/Button";
 
 const LeaveEntitlementForm = lazy(() => import("@/features/leave/components/LeaveEntitlementForm"));
+const OvertimeAssignmentForm = lazy(() => import("@/features/overtime/components/OvertimeAssignmentForm"));
 
 export default function EmployeeDetailsPage() {
   const { id = "" } = useParams();
@@ -51,6 +52,8 @@ function EmployeeDetails({ id }: { id: string }) {
   const [saved, setSaved] = useState(false);
   const [leaveAction, setLeaveAction] = useState<EntitlementTarget>();
   const [leaveSaved, setLeaveSaved] = useState(false);
+  const [overtimeEmployee, setOvertimeEmployee] = useState<EmployeeChoice>();
+  const [overtimeSaved, setOvertimeSaved] = useState(false);
   const [confirmation, setConfirmation] = useState<{ intent: AccountIntent; employeeName: string; trigger: HTMLElement }>();
   const accountHeading = useRef<HTMLHeadingElement>(null);
   const outcome = operation && operation.phase !== "submitting" ? operation.outcome : undefined;
@@ -70,8 +73,9 @@ function EmployeeDetails({ id }: { id: string }) {
       <QueryContent result={result}>{(row) => {
         if (!row) return <FeedbackState kind="empty" title="لم يتم العثور على الموظف." />;
 
-        const leaveEmployee = { id, employee_code: row.employee_code, full_name: row.full_name, is_active: row.is_active };
+        const employeeChoice = { id, employee_code: row.employee_code, full_name: row.full_name, is_active: row.is_active };
         const leaveScope = new URLSearchParams({ employee: id, year: String(year) });
+        const overtimeScope = new URLSearchParams({ employee: id, year: String(year), month: String(month) });
         const intents: AccountIntent[] = [];
         if (row.is_active) {
           if (row.has_employee_profile) intents.push("reset_password");
@@ -127,13 +131,13 @@ function EmployeeDetails({ id }: { id: string }) {
                   {!row.has_leave_entitlement && row.is_active &&
                     <Button variant="secondary" onClick={() => {
                       setLeaveSaved(false);
-                      setLeaveAction({ employees: [leaveEmployee] });
+                      setLeaveAction({ employees: [employeeChoice] });
                     }}>تعيين سياسة إجازات</Button>}
                   {row.has_leave_entitlement && row.leave_policy_id && row.carried_forward_days !== null && row.settled_days !== null &&
                     <Button variant="secondary" onClick={() => {
                       if (!row.leave_policy_id || row.carried_forward_days === null || row.settled_days === null) return;
                       setLeaveSaved(false);
-                      setLeaveAction({ employees: [leaveEmployee], snapshot: {
+                      setLeaveAction({ employees: [employeeChoice], snapshot: {
                         policy_id: row.leave_policy_id,
                         carried_forward_days: row.carried_forward_days,
                         settled_days: row.settled_days,
@@ -158,6 +162,19 @@ function EmployeeDetails({ id }: { id: string }) {
                   unrated_hours: row.month_unrated_hours,
                   has_unrated_hours: row.month_has_unrated_hours,
                 }} />
+                {overtimeSaved && <div className="mt-4"><FeedbackState kind="success" title="تم تحديث تعيين سياسة العمل الإضافي." /></div>}
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {row.is_active && <>
+                    <Button variant="secondary" onClick={() => {
+                      setOvertimeSaved(false);
+                      setOvertimeEmployee(employeeChoice);
+                    }}>تعيين سياسة العمل الإضافي</Button>
+                    {row.overtime_policy_id && <Link className="ui-button" data-variant="secondary"
+                      to={`/hr/overtime?${overtimeScope}&section=assignments`}>تغيير سعر الساعة</Link>}
+                    <Link className="ui-button" data-variant="secondary" to={`/hr/overtime?${overtimeScope}&section=new`}>تسجيل عمل إضافي</Link>
+                  </>}
+                  <Link className="ui-button" data-variant="secondary" to={`/hr/overtime?${overtimeScope}`}>عرض سجل العمل الإضافي</Link>
+                </div>
               </section>
             </div>
           </>
@@ -171,6 +188,12 @@ function EmployeeDetails({ id }: { id: string }) {
         <LeaveEntitlementForm key={year} target={leaveAction} year={year} onClose={() => setLeaveAction(undefined)} onSaved={() => {
           setLeaveAction(undefined);
           setLeaveSaved(true);
+        }} />
+      </Suspense>}
+      {overtimeEmployee && <Suspense fallback={<LoadingSkeleton />}>
+        <OvertimeAssignmentForm employee={overtimeEmployee} onClose={() => setOvertimeEmployee(undefined)} onSaved={() => {
+          setOvertimeEmployee(undefined);
+          setOvertimeSaved(true);
         }} />
       </Suspense>}
       {confirmation && <AccountActionDialog {...confirmation} onConfirm={(password) => submit(confirmation.intent, password)}

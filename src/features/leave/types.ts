@@ -26,6 +26,7 @@ export type HistoryFilters = {
   period: "all" | "year" | number;
 };
 
+type LeaveFunction = Extract<keyof Functions, `leave_${string}`>;
 export type LeaveCommand = {
-  [Name in keyof Omit<Functions, "employee_dashboard_summary">]: { name: Name; args: Functions[Name]["Args"] };
-}[keyof Omit<Functions, "employee_dashboard_summary">];
+  [Name in LeaveFunction]: { name: Name; args: Functions[Name]["Args"] };
+}[LeaveFunction];

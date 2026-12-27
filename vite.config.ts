@@ -27,6 +27,8 @@ export default defineConfig(({ mode }) => {
     },
     test: {
       environment: "jsdom",
+      // Bound parallel jsdom startup so lazy route tests have consistent scheduling.
+      maxWorkers: 2,
       setupFiles: ["./tests/setup.ts"],
     },
   };

@@ -1,7 +1,7 @@
 import { FormField } from "@/shared/components/forms/FormField";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/Select";
 
-export function LeaveSelect({ label, value, onChange, options, disabled, error }: {
+export function FieldSelect({ label, value, onChange, options, disabled, error }: {
   label: string;
   value: string;
   onChange: (value: string) => void;

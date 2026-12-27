@@ -34,11 +34,11 @@ export function useEmployeeDetails(id: string, year: number, month: string) {
   return useQuery(employeeDetailsQuery(useHRActor(), id, year, month));
 }
 
-export function useEmployeeChoices(search: string, page: number) {
+export function useEmployeeChoices(search: string, page: number, includeInactive = false) {
   const actor = useHRActor();
   return useQuery({
-    queryKey: [...hrEmployeeKeys.directory(actor), "choices", search, page],
-    queryFn: actor ? ({ signal }) => readEmployeeChoices(search, page, signal) : skipToken,
+    queryKey: [...hrEmployeeKeys.directory(actor), "choices", search, page, includeInactive],
+    queryFn: actor ? ({ signal }) => readEmployeeChoices(search, page, signal, includeInactive) : skipToken,
   });
 }
 

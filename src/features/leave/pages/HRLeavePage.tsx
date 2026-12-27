@@ -8,7 +8,7 @@ import { LeaveBalances } from "@/features/leave/components/LeaveBalances";
 import { LeaveEntryForm } from "@/features/leave/components/LeaveEntryForm";
 import { LeaveHistory } from "@/features/leave/components/LeaveHistory";
 import { LeavePolicySelector } from "@/features/leave/components/LeavePolicySelector";
-import { LeaveSelect } from "@/features/leave/components/LeaveSelect";
+import { FieldSelect } from "@/shared/components/forms/FieldSelect";
 import { useLeaveWorkspaceFilters } from "@/features/leave/hooks/useLeaveWorkspaceFilters";
 import { FeedbackState } from "@/shared/components/display/FeedbackState";
 import { PageHeader } from "@/shared/components/display/PageHeader";
@@ -68,7 +68,7 @@ export default function HRLeavePage() {
             {employeeId && <Button variant="secondary" onClick={() => setFilters({ employee: null })}>عرض جميع الموظفين</Button>}
             {section === "balances" ? (
               <>
-                <LeaveSelect label="حالة الاستحقاق" value={balances.entitlement} onChange={(value) => setFilters({
+                <FieldSelect label="حالة الاستحقاق" value={balances.entitlement} onChange={(value) => setFilters({
                   entitlement: value,
                   ...(value === "missing" && { policy: null, overdrawn: null }),
                 })} options={[
@@ -84,12 +84,12 @@ export default function HRLeavePage() {
               </>
             ) : (
               <>
-                <LeaveSelect label="نوع الإجازة" value={history.type ?? "all"} onChange={(value) => setFilters({ type: value })} options={leaveTypes} />
-                <LeaveSelect label="حالة السجل" value={history.status} onChange={(value) => setFilters({ status: value })}
+                <FieldSelect label="نوع الإجازة" value={history.type ?? "all"} onChange={(value) => setFilters({ type: value })} options={leaveTypes} />
+                <FieldSelect label="حالة السجل" value={history.status} onChange={(value) => setFilters({ status: value })}
                   options={[{ value: "all", label: "كل الحالات" }, { value: "active", label: "نشطة" }, { value: "cancelled", label: "ملغاة" }]} />
-                <LeaveSelect label="مصدر السجل" value={history.source} onChange={(value) => setFilters({ source: value })}
+                <FieldSelect label="مصدر السجل" value={history.source} onChange={(value) => setFilters({ source: value })}
                   options={[{ value: "all", label: "كل المصادر" }, { value: "manual", label: "يدوي" }, { value: "excel", label: "مستورد" }]} />
-                <LeaveSelect label="فترة السجل" value={String(history.period)} onChange={(value) => setFilters({ period: value })} options={periodOptions} />
+                <FieldSelect label="فترة السجل" value={String(history.period)} onChange={(value) => setFilters({ period: value })} options={periodOptions} />
               </>
             )}
           </section>

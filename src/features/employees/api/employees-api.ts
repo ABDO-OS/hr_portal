@@ -43,8 +43,9 @@ export type DirectoryEmployee = Awaited<ReturnType<typeof readDirectory>>["rows"
 
 const choiceFields = "id,employee_code,full_name,is_active";
 
-export async function readEmployeeChoices(search: string, page: number, signal: AbortSignal) {
-  let query = client().from("employees").select(choiceFields).eq("is_active", true);
+export async function readEmployeeChoices(search: string, page: number, signal: AbortSignal, includeInactive = false) {
+  let query = client().from("employees").select(choiceFields);
+  if (!includeInactive) query = query.eq("is_active", true);
   if (search) query = query.or(employeeSearchFilter(search));
   const first = (page - 1) * directoryPageSize;
   const rows = read(await query.order("full_name").order("id").range(first, first + directoryPageSize)

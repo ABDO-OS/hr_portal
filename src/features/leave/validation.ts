@@ -1,19 +1,9 @@
 import { isLeaveType } from "@/features/employee/leave-types";
-import { employeeUuid } from "@/features/employees/validation";
+import { decimalValue as decimalDays } from "@/shared/lib/input-validation";
 
-export const leaveBatchLimit = 500;
+export { employeeBatchLimit as leaveBatchLimit, validEmployeeIds } from "@/features/employees/validation";
+export { decimalDays };
 export const balanceAdjustmentLimit = 999_999.99;
-
-export function decimalDays(input: string, min: number, max: number) {
-  if (!/^-?(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/u.test(input.trim())) return null;
-  const value = Number(input);
-  return value >= min && value <= max ? value : null;
-}
-
-export function validEmployeeIds(ids: readonly string[]) {
-  return ids.length > 0 && ids.length <= leaveBatchLimit
-    && new Set(ids.map((id) => id.toLowerCase())).size === ids.length && ids.every((id) => employeeUuid.test(id));
-}
 
 function calendarDay(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(value) || Number(value.slice(0, 4)) < 1900) return null;

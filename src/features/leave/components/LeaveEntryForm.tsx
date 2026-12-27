@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { isLeaveType, leaveLabels } from "@/features/employee/leave-types";
 import { EmployeeSelector } from "@/features/employees/components/EmployeeSelector";
 import type { EmployeeChoice } from "@/features/employees/types";
-import { LeaveSelect } from "@/features/leave/components/LeaveSelect";
+import { FieldSelect } from "@/shared/components/forms/FieldSelect";
 import { leaveError } from "@/features/leave/feedback";
 import { useLeaveMutation } from "@/features/leave/hooks/useHRLeave";
 import type { LeaveCommand } from "@/features/leave/types";
@@ -86,7 +86,7 @@ export function LeaveEntryForm({ initialEmployee, reportingYear, edit, onClose, 
         )}
         <div className={edit ? "grid min-w-0 gap-4" : "grid min-w-0 gap-4 rounded-xl border border-border bg-card p-4"}>
           {!edit && <h2 className="text-lg font-bold">بيانات الإجازة</h2>}
-          <LeaveSelect label="نوع الإجازة" value={draft.type} onChange={(value) => change("type", value)} options={typeOptions}
+          <FieldSelect label="نوع الإجازة" value={draft.type} onChange={(value) => change("type", value)} options={typeOptions}
             disabled={mutation.isPending} error={attempted ? errors.type : undefined} />
           <div className="grid gap-3 sm:grid-cols-2">
             <FormField label="تاريخ البداية">
