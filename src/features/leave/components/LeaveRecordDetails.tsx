@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { leaveLabel } from "@/features/employee/leave-types";
 import { MetricList } from "@/features/employee/reporting";
+import { ImportedRecordCorrection } from "@/features/imports/components/ImportedRecordCorrection";
 import type { HistoryEntry, ManualGroup, ManualSegment } from "@/features/leave/api/leave-api";
 import { LeaveEntryForm } from "@/features/leave/components/LeaveEntryForm";
 import { leaveError } from "@/features/leave/feedback";
@@ -33,6 +34,7 @@ export function LeaveRecordDetails({ entry, onClose, onSaved }: {
   const group = useManualLeaveGroup(entry);
   const cancel = useLeaveMutation();
   const [action, setAction] = useState<{ kind: "edit"; segments: ManualGroup } | { kind: "cancel" }>();
+  const [correcting, setCorrecting] = useState(false);
   const employee = entry.snapshot.employee;
 
   async function cancelGroup() {
@@ -61,9 +63,13 @@ export function LeaveRecordDetails({ entry, onClose, onSaved }: {
     );
   }
 
+  if (correcting && entry.source === "excel" && !entry.is_cancelled) return (
+    <ImportedRecordCorrection type="leave" id={entry.id} onBack={() => setCorrecting(false)} onDone={onClose} />
+  );
+
   return (
     <FormDialog title="تفاصيل سجل الإجازة"
-      description={entry.source === "manual" ? "تظهر جميع أجزاء الإجازة اليدوية المرتبطة بالسجل." : "سجل مستورد للعرض."}
+      description={entry.source === "manual" ? "تظهر جميع أجزاء الإجازة اليدوية المرتبطة بالسجل." : "تفاصيل الفترة المستوردة."}
       dirty={false} busy={false} onClose={onClose}>{() => (
       <>
         <MetricList items={[
@@ -86,7 +92,12 @@ export function LeaveRecordDetails({ entry, onClose, onSaved }: {
               )}
             </>
           )}</QueryContent>
-        ) : <DataTable caption="الفترة المستوردة" columns={columns} rows={[entry]} rowKey={(row) => row.id} />}
+        ) : <>
+          <DataTable caption="الفترة المستوردة" columns={columns} rows={[entry]} rowKey={(row) => row.id} />
+          {entry.source === "excel" && !entry.is_cancelled && (
+            <div><Button variant="destructive" onClick={() => setCorrecting(true)}>إلغاء السجل المستورد</Button></div>
+          )}
+        </>}
       </>
     )}</FormDialog>
   );

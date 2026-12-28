@@ -1,3 +1,5 @@
+export type Json = string | number | boolean | null | Json[] | { [key: string]: Json | undefined };
+
 // Projection of the public schema and the employee master fields writable by HR.
 // RPC nullability follows the function's LEFT JOIN and CASE expressions.
 type ReadTable<Row, Relationships extends unknown[] = []> = {
@@ -219,6 +221,10 @@ export type Database = {
         referencedColumns: ["id"];
       }]>;
       leave_policies: ReadTable<LeavePolicyRow>;
+      import_history: ReadTable<{
+        id: string; file_name: string; import_type: string; imported_at: string;
+        imported_by: string | null; record_count: number; status: string;
+      }>;
       employee_leave_years: ReadTable<LeaveYearRow, [{
         foreignKeyName: "employee_leave_years_employee_id_fkey";
         columns: ["employee_id"];
@@ -281,6 +287,13 @@ export type Database = {
       overtime_create_records: { Args: OvertimeRecordArgs & { p_employee_ids: string[] }; Returns: OvertimeRecordRow[] };
       overtime_edit_record: { Args: OvertimeRecordArgs & { p_entry_id: string }; Returns: OvertimeRecordRow };
       overtime_cancel_record: { Args: { p_entry_id: string }; Returns: number };
+      excel_import: {
+        Args: { p_import_type: string; p_file_name: string; p_rows: Json; p_year?: number;
+          p_month?: string; p_default_policy_id?: string; p_preview_token?: string };
+        Returns: Json;
+      };
+      excel_reconcile_employees: { Args: { p_leave_rows: Json; p_overtime_rows: Json }; Returns: Json };
+      excel_cancel_record: { Args: { p_import_type: string; p_entry_id: string }; Returns: number };
     };
   };
 };

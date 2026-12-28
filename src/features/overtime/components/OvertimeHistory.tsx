@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { MetricList } from "@/features/employee/reporting";
+import { ImportedRecordCorrection } from "@/features/imports/components/ImportedRecordCorrection";
 import type { OvertimeRecord } from "@/features/overtime/api/overtime-api";
 import { OvertimeEntryForm } from "@/features/overtime/components/OvertimeEntryForm";
 import { overtimeError } from "@/features/overtime/feedback";
@@ -73,7 +74,7 @@ function OvertimeRecordDetails({ record, onClose, onSummary, onSaved }: {
   onSummary: () => void;
   onSaved: (message: string) => void;
 }) {
-  const [action, setAction] = useState<"edit" | "cancel">();
+  const [action, setAction] = useState<"edit" | "cancel" | "correct">();
   const mutation = useOvertimeMutation();
   const editable = record.source === "manual" && !record.is_cancelled;
 
@@ -88,6 +89,10 @@ function OvertimeRecordDetails({ record, onClose, onSummary, onSaved }: {
           if (saved) onSaved("تم إلغاء السجل وتحديث الملخصات.");
         });
       }} />
+  );
+
+  if (action === "correct" && record.source === "excel" && !record.is_cancelled) return (
+    <ImportedRecordCorrection type="overtime" id={record.id} onBack={() => setAction(undefined)} onDone={onClose} />
   );
 
   return (
@@ -108,6 +113,9 @@ function OvertimeRecordDetails({ record, onClose, onSummary, onSaved }: {
             <Button variant="secondary" onClick={() => setAction("edit")}>تعديل السجل</Button>
             <Button variant="destructive" onClick={() => setAction("cancel")}>إلغاء السجل</Button>
           </>}
+          {record.source === "excel" && !record.is_cancelled && (
+            <Button variant="destructive" onClick={() => setAction("correct")}>إلغاء السجل المستورد</Button>
+          )}
           <Button variant="secondary" onClick={onSummary}>عرض ملخص الموظف</Button>
         </div>
       </>

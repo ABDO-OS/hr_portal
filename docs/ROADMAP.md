@@ -10,7 +10,7 @@
 | 04 | FE-11–14 | 02,03 | Completed |
 | 05 | FE-15–18 | 04 | Completed |
 | 06 | FE-19–22 | 04,05 | Completed |
-| 07 | FE-23–25 | 05,06 | Not Started |
+| 07 | FE-23–25 | 05,06 | Completed — المسار المطبّع |
 | 08 | FE-26–28 | 03–07 | Not Started |
 | 09 | FE-29–32 | 01–08 | Not Started |
 
@@ -55,7 +55,7 @@
 قبول: عدم إعادة تسعير الماضي، لا meal allowance أو friday أو payroll.
 
 ## Phase 07 — Excel
-- FE-23: اختيار ملف محلي وفحص النوع/الحجم والخرائط بناء على مرجع Phase5؛ parser واختباره بملفات synthetic، normalization للكود والتاريخ والدقة.
+- FE-23: اختيار ملف محلي وفحص النوع والحجم وتطبيع الكود والتاريخ والدقة. يُستخدم مسار XLSX المطبّع لحين توفر مرجع Phase5 للتحقق من القوالب الأصلية. [تقرير المرحلة](phase-reports/PHASE-07.md)
 - FE-24: reconciliation ومراجعة conflicts ثم preview/confirm/commit لنفس payload/token؛ منع double commit وسحب token عند التغيير.
 - FE-25: history وcorrection بالإلغاء المحدد؛ handling stale/no_changes/blocked، اختبارات الخصوصية والحدود.
 قبول: لا upload طرف ثالث أو import حقيقي دون مراجعة وموافقة؛ fixture regression.
