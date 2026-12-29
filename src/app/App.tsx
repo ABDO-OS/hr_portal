@@ -6,8 +6,8 @@ import { EmployeeLayout } from "@/app/layouts/EmployeeLayout";
 import { HRLayout } from "@/app/layouts/HRLayout";
 import { AuthProvider } from "@/app/providers/AuthProvider";
 import { ThemeProvider } from "@/app/providers/ThemeProvider";
-import { employeeSections, hrSections, type Section } from "@/app/router/navigation";
-import { PhasePlaceholder, RouteMessage } from "@/app/router/PhasePlaceholder";
+import { employeeSections } from "@/app/router/navigation";
+import { RouteMessage } from "@/app/router/PhasePlaceholder";
 import { RequireRole } from "@/app/router/RequireRole";
 import { RouteEffects } from "@/app/router/RouteEffects";
 import { LoginPage } from "@/features/auth/pages/LoginPage";
@@ -39,13 +39,8 @@ function EmployeePage({ title, children }: { title: string; children: ReactNode 
   );
 }
 
-function sectionRoutes(sections: readonly Section[]) {
-  return sections.map(({ path, label }) => path ? (
-    <Route key={path} path={path} element={<PhasePlaceholder title={label} />} />
-  ) : (
-    <Route key={label} index element={<PhasePlaceholder title={label} />} />
-  ));
-}
+const HRDashboard = lazy(() => import("@/features/reports/Dashboard"));
+const HRReports = lazy(() => import("@/features/reports/Reports"));
 
 export function App() {
   return (
@@ -71,7 +66,8 @@ export function App() {
             </Route>
             <Route element={<RequireRole role="hr" />}>
               <Route path="hr" element={<HRLayout />}>
-                {sectionRoutes(hrSections.filter(({ path }) => !["employees", "leave", "overtime", "policies", "imports"].includes(path)))}
+                <Route index element={<Suspense fallback={<PageHeader title="لوحة التحكم" />}><HRDashboard /></Suspense>} />
+                <Route path="reports" element={<Suspense fallback={<PageHeader title="التقارير" />}><HRReports /></Suspense>} />
                 <Route path="imports" element={
                   <Suspense fallback={<><PageHeader title="استيراد الملفات" /><LoadingSkeleton /></>}>
                     <HRImportsPage />

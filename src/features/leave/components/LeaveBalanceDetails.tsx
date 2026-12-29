@@ -43,7 +43,7 @@ export function LeaveBalanceDetails({ employee, year, onClose }: { employee: Emp
   );
 }
 
-function LeaveUsage({ employeeId, year }: { employeeId: string; year: number }) {
+export function LeaveUsage({ employeeId, year }: { employeeId: string; year: number }) {
   const usage = useLeaveUsage(employeeId, year);
   return <QueryContent result={usage}>{(rows) => (
     <DataTable caption="الاستخدام النشط حسب الفترة" rows={rows} rowKey={(row) => `${row.period_kind}-${row.reporting_period}-${row.leave_type}`}

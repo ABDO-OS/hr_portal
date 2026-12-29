@@ -69,15 +69,17 @@ export default function HROvertimePage() {
           <section id="overtime-filters" aria-label="مرشحات العمل الإضافي"
             className={`${filtersOpen ? "grid" : "hidden"} items-end gap-3 rounded-xl border border-border bg-card p-4 md:grid md:grid-cols-2 xl:grid-cols-3`}>
             {section !== "assignments" && <div className="md:col-span-2">
-              <PeriodFilter year={year} month={month} onApply={(nextYear, nextMonth) => update({
+              <PeriodFilter year={year} month={section === "history" && history.annual ? undefined : month} onApply={(nextYear, nextMonth) => update({
                 year: nextYear, month: nextMonth ?? month, date: null, historyPage: null,
               })} />
             </div>}
             {section !== "summary" && employeeId && <Button variant="secondary" onClick={() => update({
               employee: null, historyPage: null, assignmentPage: null,
             })}>عرض جميع الموظفين</Button>}
+            {section === "assignments" && assignments.activeOnly && <Button variant="secondary" onClick={() => update({ employeeStatus: null, assignmentPage: null })}>النشطون فقط · عرض الجميع</Button>}
             {section === "history" && (
               <>
+                {history.annual && <Button variant="secondary" onClick={() => update({range:null, historyPage:null})}>السنة الكاملة · عرض الشهر</Button>}
                 <SearchField key={history.search} label="البحث بالاسم أو الكود" initial={history.search}
                   onSearch={(value) => update({ historyQ: value, historyPage: null })} />
                 <FormField label="تاريخ العمل">{(field) => (
@@ -85,7 +87,7 @@ export default function HROvertimePage() {
                     const date = event.target.value;
                     const [selectedYear, selectedMonth] = date.split("-");
                     update({
-                      date, historyPage: null,
+                      date, range: null, historyPage: null,
                       ...(selectedYear && selectedMonth && { year: selectedYear, month: selectedMonth }),
                     });
                   }} />

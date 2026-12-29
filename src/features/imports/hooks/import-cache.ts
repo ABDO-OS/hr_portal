@@ -1,3 +1,4 @@
+import { reportingKey } from "@/features/reports/keys";
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import { hrEmployeeKeys } from "@/features/employees/hooks/useHREmployeeQueries";
 import { hrLeaveKeys } from "@/features/leave/hooks/useHRLeave";
@@ -18,6 +19,7 @@ export function historyQuery(actor: string, filters: HistoryFilters) {
 
 export async function refreshImportData(cache: QueryClient, actor: string, type: ImportType, throwOnError = false) {
   const keys = [
+    reportingKey(actor),
     importHistoryKey(actor),
     [...hrEmployeeKeys.root(actor), "details"],
     ...(type === "employees" ? [hrEmployeeKeys.directory(actor), hrLeaveKeys.balances(actor), overtimeKeys.assignments(actor)] : []),

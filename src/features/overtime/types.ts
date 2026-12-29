@@ -7,6 +7,7 @@ export type OvertimePolicy = Database["public"]["Tables"]["overtime_policies"]["
 export type OvertimeCommand = { [Name in OvertimeFunction]: { name: Name; args: Functions[Name]["Args"] } }[OvertimeFunction];
 
 export type AssignmentFilters = {
+  activeOnly?: boolean;
   employeeId: string | null;
   search: string;
   policyId: string | null;
@@ -14,6 +15,7 @@ export type AssignmentFilters = {
 };
 
 export type OvertimeHistoryFilters = {
+  annual?: boolean;
   employeeId: string | null;
   search: string;
   policyId: string | null;

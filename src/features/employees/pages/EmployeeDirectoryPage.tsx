@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useSearchParams } from "react-router";
 import type { DirectoryEmployee } from "@/features/employees/api/employees-api";
 import { DirectoryFiltersForm } from "@/features/employees/components/DirectoryFiltersForm";
 import { EmployeeFormDialog } from "@/features/employees/components/EmployeeFormDialog";
@@ -20,7 +20,14 @@ export default function EmployeeDirectoryPage() {
   const { filters, setFilter, sortBy } = filterControls;
   const result = useEmployeeDirectory(filters);
   const { search } = useLocation();
-  const [form, setForm] = useState<{ employee: DirectoryEmployee | null }>();
+  const [params, setParams] = useSearchParams();
+  const creating = params.get("action") === "new";
+  const [editing, setForm] = useState<{ employee: DirectoryEmployee | null }>();
+  const form = creating ? { employee: null } : editing;
+  function closeForm() {
+    setForm(undefined);
+    if (creating) { const next = new URLSearchParams(params); next.delete("action"); setParams(next, { replace: true }); }
+  }
   const [notice, setNotice] = useState<string>();
   const [searchReset, setSearchReset] = useState(0);
   const returnState = { directorySearch: search };
@@ -68,9 +75,9 @@ export default function EmployeeDirectoryPage() {
           <Pagination page={filters.page} hasNext={hasNext} onPage={(next) => setFilter("page", String(next))} label="صفحات الموظفين" />
         </>
       )}</QueryContent>
-      {form && <EmployeeFormDialog employee={form.employee} onClose={() => setForm(undefined)} onSaved={() => {
+      {form && <EmployeeFormDialog employee={form.employee} onClose={closeForm} onSaved={() => {
         setNotice(form.employee ? "تم تحديث بيانات الموظف." : "تمت إضافة الموظف.");
-        setForm(undefined);
+        closeForm();
       }} />}
     </>
   );

@@ -47,6 +47,7 @@ export async function readOvertimePolicies(signal: AbortSignal) {
 export async function readAssignments(filters: AssignmentFilters, page: number, signal: AbortSignal) {
   let query = client().from("employees").select(`${assignmentFields},active_policy:overtime_policies()`)
     .eq("active_policy.is_active", true);
+  if (filters.activeOnly) query = query.eq("is_active", true);
   if (filters.employeeId) query = query.eq("id", filters.employeeId);
   if (filters.search) query = query.or(employeeSearchFilter(filters.search));
   if (filters.policyId) query = query.eq("overtime_policy_id", filters.policyId);
@@ -74,7 +75,7 @@ export async function readOvertimeRecords(filters: OvertimeHistoryFilters, page:
     `id,employee_id,work_date,hours,overtime_policy_id,applied_hourly_rate,source,notes,is_cancelled,employee:employees!inner(${employeeFields})`,
   );
   query = filters.date ? query.eq("work_date", filters.date) : query
-    .gte("work_date", monthStart(filters.year, filters.month)).lte("work_date", monthEnd(filters.year, filters.month));
+    .gte("work_date", monthStart(filters.year, filters.annual ? 1 : filters.month)).lte("work_date", monthEnd(filters.year, filters.annual ? 12 : filters.month));
   if (filters.employeeId) query = query.eq("employee_id", filters.employeeId);
   if (filters.search) query = query.or(employeeSearchFilter(filters.search), { referencedTable: "employee" });
   if (filters.policyId) query = query.eq("overtime_policy_id", filters.policyId);

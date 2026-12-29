@@ -260,6 +260,7 @@ export type Database = {
       overtime_yearly_summary: ReadView<OvertimeYearRow>;
     };
     Functions: {
+      hr_dashboard_summary: { Args: { p_year: number; p_month: string; p_include_inactive: boolean }; Returns: Json };
       employee_dashboard_summary: {
         Args: { p_year: number; p_month: string; p_employee_id?: string };
         Returns: EmployeeDashboardRow[];

@@ -1,3 +1,4 @@
+import { reportingKey } from "@/features/reports/keys";
 import { skipToken, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
 import { hrEmployeeKeys, useHRActor } from "@/features/employees/hooks/useHREmployeeQueries";
@@ -57,6 +58,7 @@ export function useOvertimeMutation() {
       const policy = name === "overtime_policy_save";
       const assignment = name === "overtime_assign_policy";
       await Promise.all([
+        queryClient.invalidateQueries({ queryKey: reportingKey(actor) }),
         policy && queryClient.invalidateQueries({ queryKey: overtimeKeys.policies(actor) }),
         (policy || assignment) && queryClient.invalidateQueries({ queryKey: overtimeKeys.assignments(actor) }),
         !policy && !assignment && queryClient.invalidateQueries({ queryKey: overtimeKeys.records(actor) }),

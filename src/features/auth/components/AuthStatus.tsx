@@ -9,7 +9,6 @@ import { messages } from "@/shared/config/messages";
 import { Button } from "@/shared/ui/Button";
 
 type PendingState = Exclude<AuthState, { status: "authorized" | "signedOut" }>;
-
 const verificationErrors = {
   configuration: authMessages.configuration,
   temporary: "تعذر الاتصال للتحقق من الجلسة. حاول مرة أخرى.",

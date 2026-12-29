@@ -1,3 +1,4 @@
+import { reportingKey } from "@/features/reports/keys";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { accountActions, accountFailure, type AccountOutcome } from "@/features/employees/account-feedback";
 import { changeEmployeeAccount } from "@/features/employees/api/account-api";
@@ -23,6 +24,7 @@ export function useEmployeeAccount(id: string, year: number, month: string) {
       const detailsRefresh = queryClient.invalidateQueries({ queryKey: detailKey });
       const reviewed = queryClient.fetchQuery(employeeDetailsQuery(actor, id, year, month));
       await Promise.all([
+        queryClient.invalidateQueries({ queryKey: reportingKey(actor) }),
         detailsRefresh,
         reviewed,
         queryClient.invalidateQueries({ queryKey: hrEmployeeKeys.directory(actor) }),

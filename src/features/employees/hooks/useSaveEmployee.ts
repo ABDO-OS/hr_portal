@@ -1,3 +1,4 @@
+import { reportingKey } from "@/features/reports/keys";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { insertEmployee, updateEmployee } from "@/features/employees/api/employees-api";
 import { hrEmployeeKeys, useHRActor } from "@/features/employees/hooks/useHREmployeeQueries";
@@ -15,6 +16,7 @@ export function useSaveEmployee(id?: string) {
     },
     onSuccess: async () => {
       await Promise.all([
+        queryClient.invalidateQueries({ queryKey: reportingKey(actor) }),
         queryClient.invalidateQueries({ queryKey: hrEmployeeKeys.directory(actor) }),
         id && queryClient.invalidateQueries({ queryKey: hrEmployeeKeys.details(actor, id) }),
       ]);

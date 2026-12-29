@@ -24,7 +24,7 @@ export function useOvertimeFilters() {
   const date = params.get("date") ?? "";
   const assignment = params.get("assignment");
   const history: OvertimeHistoryFilters = {
-    employeeId, year, month, date: isDateOnly(date) ? date : null,
+    annual: params.get("range") === "year", employeeId, year, month, date: isDateOnly(date) ? date : null,
     search: (params.get("historyQ") ?? "").trim().slice(0, 160),
     policyId: uuid(params.get("historyPolicy")),
     status: status === "active" || status === "cancelled" ? status : "all",
@@ -32,6 +32,7 @@ export function useOvertimeFilters() {
     missingRate: params.get("missingRate") === "yes",
   };
   const assignments: AssignmentFilters = {
+    activeOnly: params.get("employeeStatus") === "active",
     employeeId,
     search: (params.get("assignmentQ") ?? "").trim().slice(0, 160),
     policyId: uuid(params.get("assignmentPolicy")),
