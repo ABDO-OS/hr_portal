@@ -76,7 +76,7 @@ export function useLeaveMutation() {
       const { name } = command;
       const changesRecords = name === "leave_create_records" || name === "leave_edit_record" || name === "leave_cancel_record";
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: reportingKey(actor) }),
+        name !== "leave_policy_save" && queryClient.invalidateQueries({ queryKey: reportingKey(actor) }),
         queryClient.invalidateQueries({ queryKey: hrLeaveKeys.balances(actor) }),
         name === "leave_policy_save" && queryClient.invalidateQueries({ queryKey: hrLeaveKeys.policies(actor) }),
         name !== "leave_policy_save" && queryClient.invalidateQueries({ queryKey: [...hrEmployeeKeys.root(actor), "details"] }),

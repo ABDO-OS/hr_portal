@@ -27,11 +27,14 @@ export default function EmployeeDetailsPage() {
   const state: unknown = useLocation().state;
   const directorySearch = state && typeof state === "object" && "directorySearch" in state
     && typeof state.directorySearch === "string" && state.directorySearch.startsWith("?") ? state.directorySearch : "";
+  const reportSearch = state && typeof state === "object" && "reportSearch" in state
+    && typeof state.reportSearch === "string" && (state.reportSearch === "" || state.reportSearch.startsWith("?")) ? state.reportSearch : null;
   return (
     <>
       <PageHeader title="تفاصيل الموظف" actions={
-        <Link className="ui-button" data-variant="secondary" to={{ pathname: "/hr/employees", search: directorySearch }}>
-          العودة إلى الموظفين
+        <Link className="ui-button" data-variant="secondary"
+          to={{ pathname: reportSearch === null ? "/hr/employees" : "/hr/reports", search: reportSearch ?? directorySearch }}>
+          {reportSearch === null ? "العودة إلى الموظفين" : "العودة إلى التقرير"}
         </Link>
       } />
       {employeeUuid.test(id)

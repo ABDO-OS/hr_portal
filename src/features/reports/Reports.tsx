@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { LeaveBalance, PeriodFilter, summarySurface } from "@/features/employee/reporting";
 import { useLeavePolicies } from "@/features/leave/hooks/useHRLeave";
 import { LeaveUsage } from "@/features/leave/components/LeaveBalanceDetails";
@@ -25,11 +25,12 @@ function PolicyFilter({value,onChange}: {value:string;onChange:(v:string)=>void}
     onChange={(v)=>onChange(v === "all" ? "" : v)} options={[{value:"all",label:"كل السياسات"},...rows.map(p=>({value:p.id,label:p.name}))]} />}</QueryContent>;
 }
 
-function columns(f: ReportFilters, inspect: (row:ReportRow)=>void): DataColumn<ReportRow>[] {
+function columns(f: ReportFilters, inspect: (row:ReportRow)=>void, reportSearch: string): DataColumn<ReportRow>[] {
   const period = `year=${f.year}&month=${f.month}`;
   const identity: DataColumn<ReportRow>[] = [
     {id:"code",label:"كود الموظف",cell:r=><bdi dir="ltr">{r.employee_code}</bdi>},
-    {id:"name",label:"اسم الموظف",cell:r=><Link className="text-link wrap-anywhere" to={`/hr/employees/${r.employee_id}?${period}`}>{r.full_name}</Link>},
+    {id:"name",label:"اسم الموظف",cell:r=><Link className="text-link wrap-anywhere"
+      to={`/hr/employees/${r.employee_id}?${period}`} state={{ reportSearch }}>{r.full_name}</Link>},
   ];
   if (f.kind === "employees") return [...identity,
     {id:"job",label:"المسمى الوظيفي",cell:r=>r.job_title ?? "غير محدد"},
@@ -59,6 +60,7 @@ function columns(f: ReportFilters, inspect: (row:ReportRow)=>void): DataColumn<R
 
 export default function Reports() {
   const { filters:f,update,reset } = useReportingFilters();
+  const { search } = useLocation();
   const query = useReport(f);
   const [details,setDetails] = useState<ReportRow>();
   function select(key: keyof ReportFilters, label:string, options: readonly (readonly [string,string])[]) {
@@ -86,7 +88,7 @@ export default function Reports() {
       <div><Button variant="ghost" onClick={reset}>إعادة ضبط المرشحات</Button></div>
     </section>
     {f.kind === "overtime" && <p className="text-sm text-muted-foreground">تُحسب المبالغ بأسعار الساعات المسجّلة وقت العمل. يعرض مرشح السياسة التعيين الحالي.</p>}
-    <QueryContent result={query}>{({rows,hasNext}) => <><DataTable caption={kinds[f.kind]} rows={rows} columns={columns(f,setDetails)}
+    <QueryContent result={query}>{({rows,hasNext}) => <><DataTable caption={kinds[f.kind]} rows={rows} columns={columns(f,setDetails,search)}
       rowKey={r=>r.employee_id} mobileCards emptyMessage="لا يوجد موظفون مطابقون للمرشحات." />
       <Pagination page={f.page} hasNext={hasNext} onPage={page=>update({page})} /></>}</QueryContent>
     {details && <FormDialog title="تفاصيل رصيد الإجازات" description={details.full_name} busy={false} dirty={false} onClose={()=>setDetails(undefined)}>
