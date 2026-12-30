@@ -12,7 +12,7 @@
 | 06 | FE-19–22 | 04,05 | Completed |
 | 07 | FE-23–25 | 05,06 | Completed — المسار المطبّع |
 | 08 | FE-26–28 | 03–07 | Partial |
-| 09 | FE-29–32 | 01–08 | Not Started |
+| 09 | FE-29–32 | 01–08 | Partial |
 
 ## Phase 01 — Foundation & Design System
 - FE-01: افحص الموجود أو أسّس React/TS/Vite مع lockfile وstrict وalias وscripts وenv example وgitignore. لا تستبدل مستودع قائم.
